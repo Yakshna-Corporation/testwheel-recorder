@@ -1,0 +1,37 @@
+# Maven build
+target/
+
+# IDE configuration
+.settings/
+.project
+.classpath
+.idea/
+*.iml
+
+# Recording outputs
+recordings/
+output/
+*.class
+
+# Security reports
+security-reports/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Browser authentication
+storage-state.json
+storageState.json
+
+# Logs
+*.log

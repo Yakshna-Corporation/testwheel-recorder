@@ -1,0 +1,68 @@
+{
+  "schemaVersion" : 1,
+  "actions" : [ {
+    "sequence" : 1,
+    "action" : "NAVIGATE",
+    "locatorType" : null,
+    "locator" : null,
+    "value" : null,
+    "sensitive" : true,
+    "requiresReview" : true
+  }, {
+    "sequence" : 2,
+    "action" : "FILL",
+    "locatorType" : "ID",
+    "locator" : "#name",
+    "value" : "a\"b\\c\n",
+    "sensitive" : false,
+    "requiresReview" : false
+  }, {
+    "sequence" : 3,
+    "action" : "FILL",
+    "locatorType" : "ID",
+    "locator" : "#password",
+    "value" : null,
+    "sensitive" : true,
+    "requiresReview" : true
+  }, {
+    "sequence" : 4,
+    "action" : "DOUBLE_CLICK",
+    "locatorType" : "ID",
+    "locator" : "#button",
+    "value" : null,
+    "sensitive" : false,
+    "requiresReview" : false
+  }, {
+    "sequence" : 5,
+    "action" : "SELECT_OPTION",
+    "locatorType" : "ID",
+    "locator" : "#country",
+    "value" : "us",
+    "sensitive" : false,
+    "requiresReview" : false
+  }, {
+    "sequence" : 6,
+    "action" : "CHECK",
+    "locatorType" : "ID",
+    "locator" : "#terms",
+    "value" : null,
+    "sensitive" : false,
+    "requiresReview" : false
+  }, {
+    "sequence" : 7,
+    "action" : "UNCHECK",
+    "locatorType" : "ID",
+    "locator" : "#terms",
+    "value" : null,
+    "sensitive" : false,
+    "requiresReview" : false
+  }, {
+    "sequence" : 8,
+    "action" : "PRESS",
+    "locatorType" : "ID",
+    "locator" : "#name",
+    "value" : "Enter",
+    "sensitive" : false,
+    "requiresReview" : false
+  } ]
+}
