@@ -1,0 +1,81 @@
+TESTWHEEL RECORDER CLI
+Version: 1.0.0
+Website: https://testwheel.com
+
+THIRD-PARTY NOTICES
+===================
+
+TestWheel Recorder CLI incorporates third-party open-source software.
+
+The following Maven runtime components are distributed with this application. Their declared primary license is the Apache License, Version 2.0.
+
+1. Playwright Java
+   Version: 1.65.2
+   Project: https://github.com/microsoft/playwright-java
+
+2. Playwright Driver
+   Version: 1.65.2
+   Project: https://github.com/microsoft/playwright-java
+
+3. Playwright Driver Bundle
+   Version: 1.65.2
+   Project: https://github.com/microsoft/playwright-java
+
+4. Jackson Databind
+   Version: 2.21.10
+   Project: https://github.com/FasterXML/jackson-databind
+
+5. Jackson Core
+   Version: 2.21.10
+   Project: https://github.com/FasterXML/jackson-core
+
+6. Jackson Annotations
+   Version: 2.21
+   Project: https://github.com/FasterXML/jackson-annotations
+
+7. Gson
+   Version: 2.15.0
+   Project: https://github.com/google/gson
+
+8. Error Prone Annotations
+   Version: 2.50.0
+   Project: https://errorprone.info/
+
+9. JSpecify Annotations
+   Version: 1.0.1
+   Project: https://jspecify.dev/
+
+10. OpenTest4J
+    Version: 1.3.0
+    Project: https://github.com/ota4j-team/opentest4j
+
+APACHE LICENSE, VERSION 2.0
+
+https://www.apache.org/licenses/LICENSE-2.0
+
+A copy of the Apache License, Version 2.0 is provided in the LICENSE file accompanying this distribution.
+
+ADDITIONAL BUNDLED COMPONENTS
+
+The Playwright driver bundle includes Node.js and other third-party software governed by their respective licenses.
+
+Additional upstream license and notice resources are included in the executable JAR, including:
+
+- driver/package/LICENSE
+- driver/package/NOTICE
+- driver/package/ThirdPartyNotices.txt
+- driver/package/lib/webp_codec.LICENSE
+- driver/package/lib/serverRegistry.js.LICENSE
+- driver/package/lib/utilsBundle.js.LICENSE
+- Platform-specific Node.js LICENSE files
+- META-INF/FastDoubleParser-LICENSE
+- META-INF/FastDoubleParser-ThirdParty-LICENSE
+- META-INF/Schubfach-LICENSE
+- META-INF/COPYRIGHT
+- META-INF/NOTICE
+
+Chromium browser binaries are installed separately through Playwright and are subject to their respective upstream licenses and notices.
+
+All third-party software remains subject to its respective license terms and copyright notices. The TestWheel Recorder application license does not supersede the licenses of third-party components.
+
+This inventory supplements, and does not replace, the original upstream license and attribution notices.
