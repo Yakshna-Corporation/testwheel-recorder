@@ -1,5 +1,5 @@
 
-name: CodeQL
+name: CodeQL Advanced
 
 on:
   push:
@@ -18,23 +18,40 @@ permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
-    name: Analyze Java
+    name: Analyze (${{ matrix.language }})
 
-    # CodeQL requires GitHub Code Security for private repositories.
-    # Enable scanning automatically when the repository becomes public.
     if: github.event.repository.private == false
 
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+
+          - language: java-kotlin
+            build-mode: manual
+
+          - language: javascript-typescript
+            build-mode: none
 
     steps:
-      - name: Checkout source code
+      - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Java 21
+        if: matrix.language == 'java-kotlin'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -44,11 +61,15 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
-          languages: java-kotlin
-          build-mode: manual
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
 
       - name: Compile Java source code
+        if: matrix.build-mode == 'manual'
         run: mvn --batch-mode -DskipTests clean compile
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"
