@@ -1,93 +1,230 @@
 # TestWheel Recorder CLI
 
-A free local browser automation recorder from [TestWheel](https://testwheel.com), powered by Java and Playwright. Record basic interactions and export Playwright Java and structured JSON. No account, server, database or TestWheel telemetry is required.
+[![Release](https://img.shields.io/github/v/release/Yakshna-Corporation/testwheel-recorder)](https://github.com/Yakshna-Corporation/testwheel-recorder/releases/latest)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.65.2-green)](https://playwright.dev/java/)
 
-**Release status:** 1.0.0 pre-release candidate, pending security, browser and licensing validation.
+**Free, open-source browser automation recording with Java and Playwright.**
 
-## Requirements
+Capture browser interactions locally and generate Playwright Java scripts and structured JSON. TestWheel Recorder CLI is designed for developers, QA engineers and automation professionals who want a lightweight starting point for web automation without a TestWheel account or server.
 
-JDK 21+, Maven 3.9+, and Windows, macOS or Linux with a supported graphical Chromium environment. Playwright 1.65.2; Jackson Databind 2.21.10 (proposed pins, verify resolution and scan). Internet is needed for dependency/browser installation and remote target websites.
+**[Download latest release](https://github.com/Yakshna-Corporation/testwheel-recorder/releases/latest)** | **[Explore TestWheel Enterprise](https://www.testwheel.com/?utm_source=github&utm_medium=referral&utm_campaign=recorder_cli)**
 
-## Build and run
+## Quick start — no Maven required
+
+The first official release is **v1.0.0**. The commands below use that version; adjust the filename when downloading a newer release.
+
+### 1. Install Java
+
+Install a JDK 21 distribution, such as [Eclipse Temurin](https://adoptium.net/). Use Windows, macOS or Linux with a supported graphical Chromium environment. On Linux, consult the [Playwright installation documentation](https://playwright.dev/java/docs/intro) for system dependencies. Keep browser sandboxing enabled.
 
 ```sh
-mvn clean verify
-java -jar target/testwheel-recorder-1.0.0.jar --version
-java -jar target/testwheel-recorder-1.0.0.jar install
-java -jar target/testwheel-recorder-1.0.0.jar record --url https://example.com --output recordings/demo
+java -version
 ```
 
-Use a fresh private output directory. Press Enter to finish or close the original tab. Ctrl+C can lose data. On Linux follow [Playwright installation](https://playwright.dev/java/docs/intro) for OS dependencies. Sandbox must work; do not disable it. Windows launcher: `scripts\testwheel-recorder.cmd`; Linux/macOS: `sh scripts/testwheel-recorder.sh`.
+### 2. Download the executable JAR
 
-## Options
+Open the [v1.0.0 release page](https://github.com/Yakshna-Corporation/testwheel-recorder/releases/tag/v1.0.0) and download `testwheel-recorder-1.0.0.jar` and its `.sha256` checksum into a local directory. Open a terminal in that directory.
 
-| Option | Behavior |
+Verify the JAR checksum against the published value before executing it.
+
+Windows CMD:
+
+```cmd
+certutil -hashfile testwheel-recorder-1.0.0.jar SHA256
+```
+
+Linux:
+
+```sh
+sha256sum -c testwheel-recorder-1.0.0.jar.sha256
+```
+
+macOS:
+
+```sh
+shasum -a 256 -c testwheel-recorder-1.0.0.jar.sha256
+```
+
+### 3. Verify the CLI and install Chromium
+
+```sh
+java -jar testwheel-recorder-1.0.0.jar --version
+java -jar testwheel-recorder-1.0.0.jar --help
+java -jar testwheel-recorder-1.0.0.jar install
+```
+
+Internet access is needed for initial browser installation and remote websites.
+
+### 4. Record a browser session
+
+```sh
+java -jar testwheel-recorder-1.0.0.jar record --url https://example.com --output recordings/demo
+```
+
+Use a new, private output directory for each session. Interact with the browser, then press Enter in the terminal to finish, or close the original tab. Interrupting the process with Ctrl+C may lose recorded data. Use only websites you are authorized to test.
+
+### 5. Review the generated output
+
+The default export produces Java automation code and JSON in the output directory. Inspect both files before sharing or replaying. The Java code is a starting point for automation, not a complete assertion-based test suite.
+
+```sh
+java -jar testwheel-recorder-1.0.0.jar record --help
+```
+
+## What you can record
+
+| Interaction | Support |
 |---|---|
-| `--url` | Required HTTP(S) URL, no embedded credentials; not exported |
-| `--output` | Directory, default output |
-| `--format java/json/both` | Export format, default both |
-| `--browser chromium` | Only Chromium supported |
-| `--capture-text` | Opt in to ordinary text and dropdown values; known sensitive fields still omitted |
-| `--strict-privacy` | Redact inputs/dropdowns and use standard-tag positional selectors only; cannot combine with capture-text |
+| Initial HTTP(S) navigation | Yes |
+| Click and double-click | Yes |
+| Text input | Yes; values redacted by default |
+| Native single-select dropdown | Yes; values redacted by default |
+| Native checkbox and radio controls | Yes |
+| Keyboard input | Enter, Tab, Escape and arrow keys on supported elements |
+| Locator generation | ID, name and positional CSS fallback |
+| Export | Playwright Java and JSON |
 
-Default mode omits URL, text and dropdown values. Normal selectors may disclose identifiers. Strict mode may skip unsupported elements and does not guarantee anonymity. Review generated files before sharing or replay. Browser events from a hostile website can be fabricated even with validation. Do not record production secrets. Browser/OS/driver logging and command-line arguments are outside export redaction. Use only authorized websites.
+The CLI does not currently record subsequent address-bar navigation, frames, shadow DOM, new tabs, uploads/downloads, multi-select, hover or drag-and-drop. Assertions, centralized test management and AI self-healing are outside its scope. Inspect generated locators and duplicate keyboard/click actions before replay.
 
-## Supported actions
+Session limits are 10,000 steps, 100 events per fixed second, approximately 20 MiB of accepted event data and two hours. Reaching a limit can result in an incomplete recording.
 
-Initial navigation, click/double-click, text fill, single dropdown selection, native checkbox/radio, Enter/Tab/Escape/arrow keys on supported elements. Basic ID/name selectors and positional CSS fallback. Unsupported: later address-bar navigation, frames, shadow DOM, new tabs, uploads/downloads, multi-select, hover, drag/drop, assertions and test management. Review duplicate keyboard/click steps and unstable positional locators. Limits: 10,000 steps, 100 events per fixed second, estimated 20 MiB cumulative accepted event data and two hours. Limits may cause partial recordings.
+## Command-line options
 
-## Demo validation (Windows CMD)
+| Option | Purpose |
+|---|---|
+| `--url` | Starting HTTP(S) address; required, without embedded credentials |
+| `--output` | Destination directory; defaults to `output` |
+| `--format java/json/both` | Export type; defaults to both |
+| `--browser chromium` | Select Chromium, the currently supported browser |
+| `--capture-text` | Opt in to capturing ordinary input and dropdown values; recognized sensitive fields remain redacted |
+| `--strict-privacy` | Redact input/dropdown values and restrict selectors to standard-tag positional selectors; incompatible with `--capture-text` |
 
-Terminal 1:
+Example — JSON only:
 
-```cmd
-python -m http.server 8000 --bind 127.0.0.1 --directory examples
+```sh
+java -jar testwheel-recorder-1.0.0.jar record --url https://example.com --output recordings/json-demo --format json
 ```
 
-Terminal 2:
+Example — stricter privacy:
 
-```cmd
-java -jar target/testwheel-recorder-1.0.0.jar record --url http://127.0.0.1:8000/demo.html --output recordings/demo --capture-text
+```sh
+java -jar testwheel-recorder-1.0.0.jar record --url https://example.com --output recordings/private-demo --strict-privacy
 ```
 
-Enter synthetic values, select country, check/uncheck terms, select radio, click and double-click. Press Enter to export. Inspect both files. Password must not appear. Repeat in a fresh directory without capture flag and with `--strict-privacy`.
+## Privacy and security
+
+Recording is local; a TestWheel account, database or TestWheel telemetry is not required. By default, the starting URL and entered text/dropdown values are excluded from exports. Selectors can still contain identifying information. Strict privacy mode can omit unsupported elements and does not guarantee anonymity.
+
+Avoid real credentials and production secrets. Review generated files carefully, because untrusted pages can fabricate browser events and browser/OS/driver logs or shell arguments are not covered by export redaction. Use synthetic data for demonstrations. Do not disable Chromium sandboxing.
+
+Report vulnerabilities privately using [SECURITY.md](SECURITY.md).
 
 ## Replay generated Java
 
-Review the code before compiling. All recordings require `TW_TARGET_URL`; redacted inputs/dropdowns require `TW_INPUT_<sequence>` as indicated in generated Java. Example dummy values in Windows CMD (adjust sequence to your recording):
+Review the generated `RecordedTest.java` before compiling. Provide `TW_TARGET_URL` and any `TW_INPUT_<sequence>` values requested by the generated program. The following examples assume that the downloaded JAR is in the current directory and the recording is in `recordings/demo`.
+
+Windows CMD:
 
 ```cmd
-set TW_TARGET_URL=http://127.0.0.1:8000/demo.html
-set TW_INPUT_3=DummyPassword
-javac -cp target/testwheel-recorder-1.0.0.jar recordings/demo/RecordedTest.java
-java -cp "target/testwheel-recorder-1.0.0.jar;recordings/demo" RecordedTest
+set TW_TARGET_URL=https://example.com
+javac -cp testwheel-recorder-1.0.0.jar recordings/demo/RecordedTest.java
+java -cp "testwheel-recorder-1.0.0.jar;recordings/demo" RecordedTest
 ```
 
-Linux/macOS use `export` and colon instead of semicolon in classpath. Use a secure local mechanism for genuine credentials; do not store them in shell history. JSON schemaVersion 1: NAVIGATE has null value, sensitive=true; use TW_TARGET_URL. Other redacted value actions use TW_INPUT_<sequence>. Examples are synthetic, not proof of live replay.
+Linux/macOS:
 
-## Tests and coverage
-
-```cmd
-mvn clean test
-mvn verify
-start target\site\jacoco\index.html
+```sh
+export TW_TARGET_URL=https://example.com
+javac -cp testwheel-recorder-1.0.0.jar recordings/demo/RecordedTest.java
+java -cp "testwheel-recorder-1.0.0.jar:recordings/demo" RecordedTest
 ```
 
-JUnit/Mockito tests cover action mapping, event schema and redaction, selector validation, session consolidation and limits, CLI argument and export paths, browser lifecycle mocks, installers, filesystem protection and exporters. JaCoCo enforces an initial bundle-level 80% line and 65% branch minimum; these are configured targets, not measured results. No production class exclusions. Live browser recording and replay remain separate manual checks. See `docs/LOCAL_VALIDATION.md` and `docs/VALIDATION.md`.
+For recordings with redacted values, configure the additional environment variables indicated by the generated source. Use secure local secret handling rather than entering real passwords in shell history. JSON exports use schema version 1; initial navigation and redacted value actions require values to be supplied during replay. These examples are illustrative; successful replay depends on the recorded page, locators and input data.
 
-## Security and publication
+## From free recording to AI-powered enterprise testing
 
-Set `NVD_API_KEY` in your environment (never commit it) and run:
+TestWheel Recorder CLI is a lightweight, standalone tool for capturing browser interactions. When your requirements expand to team-wide automation, test maintenance, execution management and reporting, explore **TestWheel Enterprise**, our commercial AI-powered test automation platform.
 
-```cmd
+| Capability | Open-source Recorder CLI | TestWheel Enterprise |
+|---|---|---|
+| Web automation | Local browser recording and code export | Managed web test automation |
+| Test creation | Generated Java and JSON | No-code and AI-assisted test authoring |
+| AI self-healing | Not included | Available |
+| Test organization | Local files | Centralized test cases and suites |
+| Execution | Developer-managed replay | Managed and parallel execution |
+| Reporting | Recording exports | Execution dashboards and reports |
+| API and mobile testing | Not included | Available |
+| Load and security testing | Not included | Available |
+| CI/CD and issue-tracker integrations | Developer-managed | Platform integrations |
+| Team collaboration | External tools or source control | Centralized workflows |
+| License | Apache 2.0, free | Commercial plans |
+
+AI-assisted authoring can help reduce repetitive test preparation, while self-healing can help reduce maintenance caused by changing application elements. Centralized execution and reporting help teams scale regression testing and track quality across projects. Enterprise features depend on the selected plan and configuration.
+
+The recorder and enterprise platform are separate offerings; direct import or automatic migration of recorder exports is not implied.
+
+**[Explore TestWheel Enterprise](https://www.testwheel.com/?utm_source=github&utm_medium=referral&utm_campaign=recorder_cli&utm_content=enterprise_comparison)** — discover AI-powered testing, platform capabilities and demo options.
+
+## Build from source — contributors
+
+End users can skip this section. Contributors need JDK 21 and Maven 3.9 or later.
+
+```sh
+git clone https://github.com/Yakshna-Corporation/testwheel-recorder.git
+cd testwheel-recorder
+mvn clean verify
+java -jar target/testwheel-recorder-1.0.0.jar --version
+java -jar target/testwheel-recorder-1.0.0.jar install
+```
+
+The v1.0.0 project uses Playwright 1.65.2 and Jackson Databind 2.21.10. The POM defines the actual dependency versions for the checked-out revision.
+
+### Local demonstration
+
+With Python installed, serve the included example in one terminal:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory examples
+```
+
+In a second terminal, from the repository root:
+
+```sh
+java -jar target/testwheel-recorder-1.0.0.jar record --url http://127.0.0.1:8000/demo.html --output recordings/demo --capture-text
+```
+
+Try the form controls with synthetic values and inspect the exports. Repeat using fresh output directories with default and strict privacy settings. Confirm sensitive values are absent. Source-build launchers are provided under `scripts/`.
+
+### Tests and security checks
+
+```sh
+mvn clean verify
+```
+
+JaCoCo enforces bundle-level minimums of 80% line and 65% branch coverage. The generated report is at `target/site/jacoco/index.html`. Automated tests do not replace live browser recording and replay validation.
+
+For maintainers, configure `NVD_API_KEY` securely in the environment before running:
+
+```sh
 mvn clean verify -Psecurity-scan
-mvn dependency:tree -Dverbose -DoutputFile=target/dependency-tree.txt
-gitleaks dir . --redact
-gitleaks git . --redact
+gitleaks dir . --redact=100
+gitleaks git . --redact=100 --log-opts="--all"
 ```
 
-Review `target/dependency-check-report.html`, `target/bom.json`, `target/bom.xml`, the dependency tree and JaCoCo report. OWASP fails on CVSS >=7 or scan errors. Separately review embedded browser/driver/Node dependencies and third-party licenses. Configure GitHub secret scanning, branch/tag protection, Dependabot, CodeQL, NVD_API_KEY and required reviewers for `public-release`. Release workflow is manual and requires an existing approved tag. See [security policy](SECURITY.md) and [security review](docs/SECURITY_REVIEW.md).
+Review the dependency-check report, generated CycloneDX SBOMs and applicable third-party notices. See [local validation](docs/LOCAL_VALIDATION.md), [validation](docs/VALIDATION.md) and [security review](docs/SECURITY_REVIEW.md) for additional details.
 
-## License and contribution
+## Contributing and support
 
-Apache 2.0 is proposed, subject to company approval and third-party notice verification before distribution. See [CONTRIBUTING.md](CONTRIBUTING.md). For advanced automation visit [TestWheel](https://testwheel.com).
+- Report reproducible bugs or suggest features through [GitHub Issues](https://github.com/Yakshna-Corporation/testwheel-recorder/issues). Remove credentials and sensitive recordings before attaching examples.
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes.
+- Follow [SECURITY.md](SECURITY.md) for vulnerability reports.
+- See [CHANGELOG.md](CHANGELOG.md) and [Releases](https://github.com/Yakshna-Corporation/testwheel-recorder/releases) for updates.
+- If the recorder helps your workflow, consider starring the repository.
+
+## License
+
+TestWheel Recorder CLI is distributed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) for applicable acknowledgements and third-party terms.
+
+Developed by Yakshna Corporation. Learn more at [TestWheel](https://www.testwheel.com/?utm_source=github&utm_medium=referral&utm_campaign=recorder_cli&utm_content=readme_footer).
